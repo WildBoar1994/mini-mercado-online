@@ -1,7 +1,7 @@
 // ==========================================
 // CONFIGURACIÓN DE TU NEGOCIO
 // ==========================================
-export const TELEFONO_WHATSAPP = "5493773000000";   // 📱 Cambiá por tu WhatsApp real (sin el +)
+export const TELEFONO_WHATSAPP = "5493773409891";   // 📱 Cambiá por tu WhatsApp real (sin el +)
 export const MONTO_MINIMO_PEDIDO = 5000;            // 💰 Compra mínima
 export const APP_ID = "mini-mercado-online";        // ID único de tu app
 
