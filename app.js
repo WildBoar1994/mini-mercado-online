@@ -357,16 +357,10 @@ window.enviarPedidoWhatsApp = async function() {
 
     const btnWsp = document.getElementById('btn-enviar-wsp');
     btnWsp.disabled = true;
-    btnWsp.textContent = 'Descontando stock... ⏳';
+    btnWsp.textContent = 'Generando pedido... ⏳';
 
     try {
-        // 1. Descontar el stock en Firebase de cada producto
-        for (const item of carrito) {
-            const prodRef = doc(db, 'artifacts', appId, 'public', 'data', 'productos', item.id);
-            await updateDoc(prodRef, { stock: item.stock - item.cantidad });
-        }
-
-        // 2. Armar el mensaje
+        // 1. Armar el mensaje
         const hoy = new Date();
         const fechaStr = hoy.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
         let detalleProductos = '';
@@ -378,17 +372,17 @@ window.enviarPedidoWhatsApp = async function() {
 
         const mensaje = `🏪 *NUEVO PEDIDO - MINI-MERCADO* 🛒\n📅 *Fecha:* ${fechaStr}\n⏰ *Entrega:* Hoy 14:00 a 16:00 hs\n🚚 *Envío:* GRATIS\n\n👤 *Cliente:* ${nombre}\n📍 *Dirección:* ${direccion}\n💳 *Pago:* ${pago}\n\n📦 *Detalle:*\n${detalleProductos}\n💰 *TOTAL: $${totalActual.toLocaleString('es-AR')}*\n\n_Confirmo mi pedido._ 🛵`;
 
-        // 3. Limpiar el carrito
+        // 2. Limpiar el carrito
         carrito = [];
         renderizarCarrito();
         renderizarProductos();
 
-        // 4. Abrir WhatsApp
+        // 3. Abrir WhatsApp
         window.open(`https://wa.me/${TELEFONO_WHATSAPP}?text=${encodeURIComponent(mensaje)}`, '_blank');
         mostrarToast('¡Pedido enviado!', '🚀');
 
     } catch (error) {
-        console.error("Error al descontar stock:", error);
+        console.error("Error al enviar pedido:", error);
         mostrarToast('Hubo un error. Avisá al dueño por WhatsApp.', '❌');
     } finally {
         btnWsp.disabled = false;
