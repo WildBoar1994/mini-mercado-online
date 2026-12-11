@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini-Mercado ¡Online!</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="styles.css">
+    
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1976d2">
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="bg-[#1976d2] border-b-4 border-[#1e293b] sticky top-0 z-30 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="resetearFiltros()">
+                <div class="w-12 h-12 bg-[#90caf9] rounded-2xl cartoon-box-sm flex items-center justify-center text-2xl relative overflow-hidden">
+                    <span>🏪</span>
+                    <span class="absolute top-0 bg-[#ef5350] text-white text-[9px] font-extrabold px-1.5 rounded-b border-b border-[#1e293b]">24 H</span>
+                </div>
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-wide text-outline leading-none">Mini-Mercado</h1>
+                    <div class="flex items-center gap-1 mt-0.5">
+                        <span class="text-[#ffeb3b] font-cartoon font-bold text-lg sm:text-xl drop-shadow-[0_2px_0_#1e293b]">¡Online!</span>
+                        <span class="text-lg">🛒</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="order-3 md:order-2 w-full md:w-auto flex justify-center">
+                <div class="bg-[#81c784] text-[#1e293b] px-4 py-1.5 rounded-full cartoon-box-sm flex items-center gap-2 font-extrabold text-sm sm:text-base">
+                    <span class="text-lg">🕒</span>
+                    <span>Entrega: 14:00 a 16:00 (Hoy)</span>
+                </div>
+            </div>
+
+            <div class="order-2 md:order-3 flex items-center gap-2">
+                <button onclick="abrirModalAdmin()" title="Panel de Dueño" class="bg-[#ffeb3b] hover:bg-[#fdd835] text-[#1e293b] p-2.5 rounded-full cartoon-box-sm cartoon-btn-sm flex items-center justify-center font-cartoon font-bold text-base cursor-pointer">
+                    <span id="icono-candado">🔒</span>
+                </button>
+                <button onclick="abrirCarrito()" id="btn-carrito-header" class="bg-[#e57373] hover:bg-[#ef5350] text-[#1e293b] px-4 py-2 rounded-full cartoon-box-sm cartoon-btn-sm flex items-center gap-2 font-cartoon font-bold text-lg relative cursor-pointer">
+                    <span class="text-xl">🛒</span>
+                    <span class="hidden sm:inline">Carrito</span>
+                    <span id="contador-carrito" class="bg-[#ffeb3b] text-[#1e293b] border-2 border-[#1e293b] text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-5 space-y-6">
+        <div class="relative">
+            <div class="bg-white rounded-full cartoon-box flex items-center px-4 py-2.5 focus-within:ring-4 focus-within:ring-[#64b5f6]">
+                <span class="text-xl mr-3">🔍</span>
+                <input type="text" id="input-buscador" placeholder="Buscar productos..." class="w-full bg-transparent text-[#1e293b] placeholder-slate-400 font-bold text-base sm:text-lg focus:outline-none" oninput="renderizarProductos()">
+                <button onclick="document.getElementById('input-buscador').value=''; renderizarProductos();" class="text-slate-400 hover:text-[#1e293b] font-extrabold px-2">✕</button>
+            </div>
+        </div>
+
+        <div>
+            <div id="contenedor-categorias" class="flex items-center gap-3 overflow-x-auto pb-3 custom-scrollbar"></div>
+        </div>
+
+        <div class="bg-[#fff9c4] rounded-2xl cartoon-box-sm p-3.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+            <div class="flex items-center gap-3">
+                <span class="text-3xl">🛵</span>
+                <div>
+                    <p class="font-extrabold text-[#1e293b] text-sm sm:text-base">¡Pedí ahora y recibilo hoy mismo con ENVÍO GRATIS!</p>
+                    <p class="text-xs sm:text-sm font-semibold text-slate-700">Compra mínima de <b>$5.000</b>. Despachamos hoy de <b>14:00 a 16:00 hs</b>.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="grilla-productos" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            <div class="col-span-full text-center py-10 font-bold text-slate-500">Cargando góndolas... 🛒</div>
+        </div>
+
+        <div id="sin-resultados" class="hidden text-center py-12 bg-white rounded-3xl cartoon-box">
+            <div class="text-6xl mb-3">🕵️‍♂️</div>
+            <h3 class="text-2xl font-bold text-[#1e293b]">¡Ups! No encontramos ese producto</h3>
+            <button onclick="resetearFiltros()" class="mt-4 bg-[#4fc3f7] text-[#1e293b] font-cartoon font-bold px-6 py-2 rounded-full cartoon-box-sm cartoon-btn-sm">Ver todos</button>
+        </div>
+    </main>
+
+    <!-- ==================== CARRITO ==================== -->
+    <div id="overlay-carrito" onclick="cerrarCarrito()" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-40 hidden transition-opacity"></div>
+    <aside id="panel-carrito" class="fixed top-0 right-0 h-full w-full sm:w-[430px] bg-[#eef6fc] border-l-4 border-[#1e293b] z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="bg-[#1976d2] text-white p-4 border-b-4 border-[#1e293b] flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <span class="text-2xl">🛒</span>
+                <h2 class="text-2xl font-bold text-outline">Tu Carrito</h2>
+            </div>
+            <button onclick="cerrarCarrito()" class="bg-[#e57373] text-[#1e293b] w-9 h-9 rounded-full cartoon-box-sm font-extrabold flex items-center justify-center">✕</button>
+        </div>
+        <div id="lista-carrito" class="flex-grow overflow-y-auto p-4 space-y-3"></div>
+        <div id="footer-carrito" class="bg-white border-t-4 border-[#1e293b] p-4 space-y-3 hidden">
+            <div id="alerta-minimo-carrito" class="p-3 rounded-2xl border-[2.5px] border-[#1e293b] text-xs font-extrabold transition-colors"></div>
+            <div class="space-y-2">
+                <input type="text" id="cliente-nombre" placeholder="Tu Nombre y Apellido *" class="w-full px-3 py-2 rounded-xl border-2 border-[#1e293b] font-bold text-sm focus:bg-[#fff9c4]">
+                <input type="text" id="cliente-direccion" placeholder="Dirección / Barrio *" class="w-full px-3 py-2 rounded-xl border-2 border-[#1e293b] font-bold text-sm focus:bg-[#fff9c4]">
+                <select id="cliente-pago" class="w-full px-3 py-2 rounded-xl border-2 border-[#1e293b] font-bold text-sm bg-white">
+                    <option value="Efectivo al recibir">💵 Efectivo al recibir</option>
+                    <option value="Transferencia / Mercado Pago">📱 Transferencia / Mercado Pago</option>
+                </select>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t-2 border-dashed border-slate-300">
+                <span class="font-extrabold text-lg">Total:</span>
+                <span id="total-carrito" class="font-cartoon text-2xl font-bold text-[#1976d2]">$0</span>
+            </div>
+            <button id="btn-enviar-wsp" onclick="enviarPedidoWhatsApp()" class="w-full bg-[#25D366] text-[#1e293b] py-3.5 px-4 rounded-2xl cartoon-box font-cartoon font-bold text-lg flex items-center justify-center gap-2">
+                <span id="texto-btn-wsp">Aceptar y Enviar por WhatsApp</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ==================== MODAL LOGIN ADMIN ==================== -->
+    <div id="modal-login-admin" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl cartoon-box p-6 text-center relative">
+            <button onclick="cerrarModalLogin()" class="absolute top-4 right-4 bg-[#e57373] w-8 h-8 rounded-full cartoon-box-sm font-extrabold">✕</button>
+            <div class="text-5xl mb-2">🔐</div>
+            <h3 class="text-2xl font-bold text-[#1e293b]">Acceso Dueño</h3>
+            <input type="email" id="admin-email" placeholder="tu@email.com" class="w-full text-center px-4 py-2 rounded-xl border-2 border-[#1e293b] font-bold mb-2 focus:bg-[#fff9c4]">
+            <input type="password" id="admin-password" placeholder="Contraseña" onkeyup="if(event.key === 'Enter') iniciarSesionAdmin()" class="w-full text-center px-4 py-2 rounded-xl border-2 border-[#1e293b] font-bold mb-4 focus:bg-[#fff9c4]">
+            <button onclick="iniciarSesionAdmin()" class="w-full bg-[#4fc3f7] text-[#1e293b] py-3 rounded-2xl cartoon-box-sm font-bold text-lg">Entrar 🚀</button>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL PANEL ADMIN ==================== -->
+    <div id="modal-panel-admin" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-[#eef6fc] w-full max-w-3xl max-h-[90vh] rounded-3xl cartoon-box flex flex-col overflow-hidden">
+            <div class="bg-[#ffeb3b] p-4 border-b-4 border-[#1e293b] flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">👑</span>
+                    <h2 class="text-2xl font-bold">Panel de Dueño</h2>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="cerrarSesionAdmin()" class="bg-white text-xs font-extrabold px-3 py-1.5 rounded-full border-2 border-[#1e293b]">Bloquear 🔒</button>
+                    <button onclick="cerrarPanelAdmin()" class="bg-[#e57373] w-9 h-9 rounded-full cartoon-box-sm font-extrabold">✕</button>
+                </div>
+            </div>
+            
+            <div class="p-4 sm:p-6 overflow-y-auto space-y-6">
+                
+                <!-- Formulario Productos -->
+                <div class="bg-white p-4 rounded-2xl cartoon-box-sm">
+                    <h3 id="titulo-form-admin" class="text-xl font-bold text-[#1976d2] mb-3">➕ Cargar Nuevo Producto</h3>
+                    <input type="hidden" id="admin-prod-id">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-extrabold uppercase mb-1">Nombre *</label>
+                            <input type="text" id="admin-nombre" placeholder="Ej. Coca-Cola 1.5L" class="w-full px-3 py-2 rounded-xl border-2 border-[#1e293b] font-bold text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-extrabold uppercase mb-1">Precio ($) *</label>
+                            <input type="number" id="admin-precio" placeholder="Ej. 2200" class="w-full px-3 py-2 rounded-xl border-2 border-[#1e293b] font-bold text-sm">
+                        </div>
+                        <!-- NUEVO CAMPO: STOCK -->
+                        <div>
+                            <label class="block text-xs font-extrabold uppercase mb-1">Stock (Unidades) *</label>
+                            <input type="number" id="admin-stock" placeholder="Ej. 10" class="w-full px-3 py-2 rounded-xl border-2 border-[#1e293b] font-bold text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-extrabold uppercase mb-1">Categoría *</label>
+                            <select id="admin-categoria" class="w-full px-3 py-2 rounded-xl border-2 border-[#1e293b] font-bold text-sm bg-white"></select>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-extrabold uppercase mb-1">Ícono de respaldo</label>
+                            <select id="admin-icono" class="w-full px-3 py-2 rounded-xl border-2 border-[#1e293b] font-bold text-sm bg-white">
+                                <option value="coca">🥤 Botella Roja</option>
+                                <option value="pepsi">🟦 Botella Azul</option>
+                                <option value="agua">💧 Agua</option>
+                                <option value="jugo">🧃 Jugo</option>
+                                <option value="papas">🍟 Papas</option>
+                                <option value="leche">🥛 Leche</option>
+                                <option value="pan">🍞 Pan</option>
+                                <option value="arroz">📦 Almacén</option>
+                                <option value="limpieza">🧴 Limpieza</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-extrabold uppercase mb-1">Foto (Opcional)</label>
+                            <div class="flex items-center gap-3 bg-[#eef6fc] p-2.5 rounded-xl border-2 border-dashed border-[#1e293b]">
+                                <input type="file" id="admin-foto-input" accept="image/*" onchange="procesarFotoProducto(event)" class="text-xs font-bold text-slate-700 file:bg-[#ffeb3b] file:border-2 file:border-[#1e293b] file:rounded-full file:px-3 file:py-1.5">
+                                <div id="admin-preview-container" class="hidden items-center gap-2">
+                                    <img id="admin-preview-img" src="" class="w-12 h-12 object-contain bg-white rounded-lg border-2 border-[#1e293b]">
+                                    <button type="button" onclick="quitarFotoAdmin()" class="bg-[#e57373] px-2 py-1 rounded-lg border border-[#1e293b] text-xs font-extrabold">Quitar ✕</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-extrabold uppercase mb-1">Descripción corta</label>
+                            <input type="text" id="admin-descripcion" placeholder="Ej. Gaseosa bien fría" class="w-full px-3 py-2 rounded-xl border-2 border-[#1e293b] font-bold text-sm">
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 mt-4">
+                        <button onclick="guardarProductoAdmin()" id="btn-guardar-admin" class="flex-grow bg-[#81c784] text-[#1e293b] py-2.5 rounded-xl cartoon-box-sm font-bold">Guardar ✅</button>
+                        <button onclick="limpiarFormAdmin()" id="btn-cancelar-edicion" class="hidden bg-slate-200 text-[#1e293b] py-2.5 px-4 rounded-xl border-2 border-[#1e293b] font-bold text-sm">Cancelar</button>
+                    </div>
+                </div>
+
+                <!-- Creador de Categorías -->
+                <div class="bg-white p-4 rounded-2xl cartoon-box-sm">
+                    <h3 class="text-xl font-bold text-[#1976d2] mb-3 flex items-center gap-2">
+                        <span>📂</span> Crear Nueva Categoría
+                    </h3>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input type="text" id="admin-nueva-categoria" placeholder="Ej. Verdulería, Carnicería..." class="flex-grow px-3 py-2 rounded-xl border-2 border-[#1e293b] font-bold text-sm focus:bg-[#fff9c4] focus:outline-none">
+                        <select id="admin-nuevo-icono" class="px-3 py-2 rounded-xl border-2 border-[#1e293b] font-bold text-sm bg-white focus:outline-none">
+                            <option value="🥦">🥦 Verduras</option>
+                            <option value="🥩">🥩 Carnes</option>
+                            <option value="🧀">🧀 Fiambres</option>
+                            <option value="🍎">🍎 Frutas</option>
+                            <option value="🧴">🧴 Limpieza</option>
+                            <option value="📦">📦 Otros</option>
+                        </select>
+                        <button onclick="agregarCategoriaAdmin()" class="bg-[#4fc3f7] text-[#1e293b] px-4 py-2 rounded-xl cartoon-box-sm font-bold text-sm">Crear ➕</button>
+                    </div>
+                </div>
+
+                <!-- Lista de Categorías -->
+                <div class="bg-white p-4 rounded-2xl cartoon-box-sm">
+                    <h3 class="text-lg font-bold text-[#1e293b] mb-2 flex items-center gap-2">
+                        <span>📋</span> Categorías Actuales
+                    </h3>
+                    <div id="admin-lista-categorias" class="space-y-2"></div>
+                </div>
+
+                <!-- Lista de Productos -->
+                <div>
+                    <h3 class="text-lg font-bold text-[#1e293b] mb-2">Productos (<span id="admin-total-prods">0</span>)</h3>
+                    <div id="admin-lista-productos" class="space-y-2"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-[#1e293b] text-white px-5 py-3 rounded-full border-[3px] border-[#ffeb3b] flex items-center gap-2 font-cartoon font-bold z-[60] pointer-events-none opacity-0 translate-y-2 transition-all duration-300">
+        <span id="toast-icono">✅</span>
+        <span id="toast-mensaje">Listo</span>
+    </div>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>

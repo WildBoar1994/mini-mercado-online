@@ -1,0 +1,64 @@
+body {
+    font-family: 'Nunito', sans-serif;
+    background-color: #eef6fc;
+    color: #1e293b;
+}
+
+h1, h2, h3, .font-cartoon {
+    font-family: 'Fredoka', sans-serif;
+}
+
+/* Estilo caricaturesco */
+.cartoon-box {
+    border: 3.5px solid #1e293b;
+    box-shadow: 5px 5px 0px #1e293b;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cartoon-box-sm {
+    border: 3px solid #1e293b;
+    box-shadow: 3px 3px 0px #1e293b;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.cartoon-btn-sm:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0px #1e293b;
+}
+
+.text-outline {
+    text-shadow: 
+        -2px -2px 0 #1e293b,  
+         2px -2px 0 #1e293b,
+        -2px  2px 0 #1e293b,
+         2px  2px 0 #1e293b,
+         0px  4px 0 #1e293b;
+}
+
+/* Scrollbar */
+.custom-scrollbar::-webkit-scrollbar {
+    height: 8px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: #dcebf7;
+    border-radius: 10px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #94a3b8;
+    border-radius: 10px;
+    border: 2px solid #dcebf7;
+}
+
+/* Animación */
+@keyframes pop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+}
+.animate-pop {
+    animation: pop 0.25s ease-out;
+}
+
+.border-b-3 {
+    border-bottom-width: 3px;
+}
