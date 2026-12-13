@@ -23,6 +23,7 @@ const db = getFirestore(app);
 const appId = APP_ID;
 const productosColRef = collection(db, 'artifacts', appId, 'public', 'data', 'productos');
 const categoriasColRef = collection(db, 'artifacts', appId, 'public', 'data', 'categorias');
+import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, increment } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
 // ==========================================
 // CATÁLOGO BASE
@@ -357,10 +358,19 @@ window.enviarPedidoWhatsApp = async function() {
 
     const btnWsp = document.getElementById('btn-enviar-wsp');
     btnWsp.disabled = true;
-    btnWsp.textContent = 'Generando pedido... ⏳';
+    btnWsp.textContent = 'Descontando stock... ⏳';
 
     try {
-        // 1. Armar el mensaje
+        // 1. Descontar el stock en Firebase de cada producto
+        for (const item of carrito) {
+            const prodRef = doc(db, 'artifacts', appId, 'public', 'data', 'productos', item.id);
+            // increment(-item.cantidad) resta la cantidad al stock actual de forma segura
+            await updateDoc(prodRef, {
+                stock: increment(-item.cantidad) 
+            });
+        }
+
+        // 2. Armar el mensaje
         const hoy = new Date();
         const fechaStr = hoy.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
         let detalleProductos = '';
@@ -372,17 +382,17 @@ window.enviarPedidoWhatsApp = async function() {
 
         const mensaje = `🏪 *NUEVO PEDIDO - MINI-MERCADO* 🛒\n📅 *Fecha:* ${fechaStr}\n⏰ *Entrega:* Hoy 14:00 a 16:00 hs\n🚚 *Envío:* GRATIS\n\n👤 *Cliente:* ${nombre}\n📍 *Dirección:* ${direccion}\n💳 *Pago:* ${pago}\n\n📦 *Detalle:*\n${detalleProductos}\n💰 *TOTAL: $${totalActual.toLocaleString('es-AR')}*\n\n_Confirmo mi pedido._ 🛵`;
 
-        // 2. Limpiar el carrito
+        // 3. Limpiar el carrito
         carrito = [];
         renderizarCarrito();
         renderizarProductos();
 
-        // 3. Abrir WhatsApp
+        // 4. Abrir WhatsApp
         window.open(`https://wa.me/${TELEFONO_WHATSAPP}?text=${encodeURIComponent(mensaje)}`, '_blank');
-        mostrarToast('¡Pedido enviado!', '🚀');
+        mostrarToast('¡Pedido enviado y stock actualizado!', '🚀');
 
     } catch (error) {
-        console.error("Error al enviar pedido:", error);
+        console.error("Error al descontar stock:", error);
         mostrarToast('Hubo un error. Avisá al dueño por WhatsApp.', '❌');
     } finally {
         btnWsp.disabled = false;
