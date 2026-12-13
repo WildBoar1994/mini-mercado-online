@@ -387,7 +387,7 @@ window.enviarPedidoWhatsApp = async function() {
         renderizarProductos();
 
         // 4. Abrir WhatsApp
-        window.open(`https://wa.me/${TELEFONO_WHATSAPP}?text=${encodeURIComponent(mensaje)}`, '_blank');
+        window.open(`https://wa.me/${3773562850}?text=${encodeURIComponent(mensaje)}`, '_blank');
         mostrarToast('¡Pedido enviado y stock actualizado!', '🚀');
 
     } catch (error) {
