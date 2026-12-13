@@ -379,7 +379,7 @@ window.enviarPedidoWhatsApp = async function() {
             detalleProductos += `▪ ${item.cantidad}x ${item.nombre} ($${sub.toLocaleString('es-AR')})\n`;
         });
 
-        const mensaje = `🏪 *NUEVO PEDIDO - MINI-MERCADO* 🛒\n📅 *Fecha:* ${fechaStr}\n⏰ *Entrega:* Hoy 14:00 a 16:00 hs\n🚚 *Envío:* GRATIS\n\n👤 *Cliente:* ${nombre}\n📍 *Dirección:* ${direccion}\n💳 *Pago:* ${pago}\n\n📦 *Detalle:*\n${detalleProductos}\n💰 *TOTAL: $${totalActual.toLocaleString('es-AR')}*\n\n_Confirmo mi pedido._ 🛵`;
+        const mensaje = `🏪 *NUEVO PEDIDO - MINI-MERCADO* 🛒\n📅 *Fecha:* ${fechaStr}\n⏰ *Entrega:* Lun-Vie 14 a 17 hs / Sáb-Dom 23 a 2 hs\n🚚 *Envío:* GRATIS\n\n👤 *Cliente:* ${nombre}\n📍 *Dirección:* ${direccion}\n💳 *Pago:* ${pago}\n\n📦 *Detalle:*\n${detalleProductos}\n💰 *TOTAL: $${totalActual.toLocaleString('es-AR')}*\n\n_Confirmo mi pedido._ 🛵`;
 
         // 3. Limpiar el carrito
         carrito = [];
